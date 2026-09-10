@@ -310,6 +310,34 @@ const defaultInteraction: Interaction = ({ data, depth, config, onDataChange, po
 };
 
 // 内部组件
+// 定义在组件外：渲染树（含 InnerViewer 内挂载的弹窗）在数据更新时只会原地重渲染，不会因内联组件类型变化而整体重挂。
+function PreWrapper({
+  scrollable,
+  preClassName,
+  bgColor,
+  fgColor,
+  children,
+}: {
+  scrollable: boolean;
+  preClassName?: string;
+  bgColor?: string;
+  fgColor?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <pre
+      className={cn(
+        scrollable ? 'overflow-y-scroll' : 'overflow-auto',
+        'scrollbar-thin py-4 text-sm font-mono font-normal antialiased',
+        preClassName,
+      )}
+      style={{ backgroundColor: bgColor, color: fgColor }}
+    >
+      {children}
+    </pre>
+  );
+}
+
 interface InnerViewerProps {
   themeInfo: ThemeRegistration;
   node: ViewerNode;
@@ -1942,23 +1970,14 @@ function DataViewerIntl(props: DataViewerIntlProps) {
   }, [data, highlighter, themeInfo, props.highlightPointer]);
 
   const exhibition = useMemo(() => {
-    const PreWrapper = ({ children }: { children?: ReactNode }) => {
-      return (
-        <pre
-          className={cn(
-            withButtonGroup ? 'overflow-y-scroll' : 'overflow-auto',
-            'scrollbar-thin py-4 text-sm font-mono font-normal antialiased',
-            props.preClassName,
-          )}
-          style={{ backgroundColor: bgColor, color: fgColor }}
-        >
-          {children}
-        </pre>
-      );
-    };
     if (data.error) {
       return (
-        <PreWrapper>
+        <PreWrapper
+          scrollable={withButtonGroup}
+          preClassName={props.preClassName}
+          bgColor={bgColor}
+          fgColor={fgColor}
+        >
           <div className="px-4" style={{ color: themeInfo.colors?.['editorError.foreground'] }}>
             {data.error}
           </div>
@@ -1967,7 +1986,7 @@ function DataViewerIntl(props: DataViewerIntlProps) {
     }
     if (!root) {
       return (
-        <PreWrapper>
+        <PreWrapper scrollable={withButtonGroup} preClassName={props.preClassName} bgColor={bgColor} fgColor={fgColor}>
           <div className="px-4">
             <LoaderCircle className="animate-spin" />
           </div>
@@ -1999,7 +2018,7 @@ function DataViewerIntl(props: DataViewerIntlProps) {
       );
     } else {
       return (
-        <PreWrapper>
+        <PreWrapper scrollable={withButtonGroup} preClassName={props.preClassName} bgColor={bgColor} fgColor={fgColor}>
           <InnerViewer {...innerViewerProps} />
         </PreWrapper>
       );
