@@ -1,3 +1,5 @@
+
+
 # Data Viewer
 
 ## 介绍
@@ -18,6 +20,7 @@
 
 - [Node.js](https://nodejs.org/)
 - [pnpm](https://pnpm.io/)
+- [Git](https://git-scm.com/)
 
 克隆项目并进入项目目录安装依赖部署：
 
